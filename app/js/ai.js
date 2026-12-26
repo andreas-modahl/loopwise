@@ -302,6 +302,11 @@ Write the notes in the language the knitter writes to you in, or the language of
     upstream_error: 'The connection to Claude was interrupted. Try again in a moment.',
     cancelled: 'Stopped.',
     unavailable: 'Claude is only available when Loopwise is open inside Claude. You can still type or paste a pattern and knit it.',
+    server_down: 'Claude cannot be reached from this site right now. You can still type or paste a pattern and knit it.',
+    server_setup: 'Claude is not set up on this site right now. You can still type or paste a pattern and knit it.',
+    budget_spent: 'Claude has done all the work this site can pay for at the moment. Try again tomorrow. Everything else still works.',
+    visitor_limit: 'You have used your share of Claude on this site for today. Try again tomorrow. Everything else still works.',
+    request_refused: 'Claude could not take that request. Try a shorter text or fewer pictures. If it keeps happening, the fault is with this site.',
     no_pattern: 'Claude could not find any knitting instructions in that.',
     malformed: 'Claude answered, but not with a pattern. Try again, or paste just the instructions.',
     nothing_given: 'Add some pattern text or a photo first.',
@@ -333,12 +338,103 @@ Write the notes in the language the knitter writes to you in, or the language of
 
   let samplePromise = null;   // resolves to {sample, limits} or null
   let blocked = null;         // error code that rules Claude out for this view
+  let why = 'unavailable';    // why the last attempt to connect failed
+
+  /* Outside claude.ai there is no `sample`. The public site has a small server
+   * (see server/) that holds the API key; the page names it in a <meta> tag.
+   * This gives it the same shape as `sample`, so nothing below can tell them apart. */
+  function serverUrl() {
+    const m = typeof document === 'undefined' ? null : document.querySelector('meta[name="loopwise-server"]');
+    return String((m && m.content) || '').trim().replace(/\/+$/, '');
+  }
+
+  async function connectServer(url) {
+    let state;
+    const wait = new AbortController(), late = setTimeout(() => wait.abort(), 10000);
+    try { state = await (await fetch(url + '/status', { signal: wait.signal })).json(); } catch (e) { state = { code: 'server_down' }; } finally { clearTimeout(late); }
+    if (!state.ok) { why = PLAIN[state.code] ? state.code : 'server_down'; return null; }
+    return { sample: serverSample(url), server: true, limits: { images: { maxCount: 8 }, tools: { maxCount: 8 } } };
+  }
+
+  function base64(blob) {
+    return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(fail('image_rejected')); r.readAsDataURL(blob); });
+  }
+
+  const MAX_TURNS = 10;   // look-ups Claude may do for one answer
+
+  function serverSample(url) {
+    return async (input, o) => {
+      const messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map((m) => ({ role: m.role, content: m.content }));
+      if (o.images && o.images.length) {
+        const first = messages.find((m) => m.role === 'user');
+        const pics = await Promise.all(Array.from(o.images, async (b) => ({ type: 'image', source: { type: 'base64', media_type: b.type || 'image/jpeg', data: await base64(b) } })));
+        first.content = [...pics, { type: 'text', text: first.content }];
+      }
+      const tools = o.tools && o.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
+      const effort = o.modelTier === 'complex' ? 'high' : 'medium';
+      for (let turn = 0; turn < MAX_TURNS; turn++) {
+        const r = await serverTurn(url, { effort, messages, tools }, o);
+        if (r.stop === 'refusal') throw fail('refused');
+        if (r.stop !== 'tool_use') return { text: r.text, truncated: r.stop === 'max_tokens' };
+        const results = [];
+        for (const c of r.content) {
+          if (c.type !== 'tool_use') continue;
+          if (o.signal && o.signal.aborted) throw fail('cancelled');
+          let content, bad = false;
+          try {
+            const t = o.tools.find((x) => x.name === c.name);
+            if (!t) throw new Error(`There is no tool called ${c.name}.`);
+            content = await t.execute(c.input);
+            content = typeof content === 'string' ? content : JSON.stringify(content);
+          } catch (e) { bad = true; content = String((e && e.message) || e); }
+          results.push({ type: 'tool_result', tool_use_id: c.id, content: content || 'Done.', is_error: bad });
+        }
+        // Claude's turn goes back untouched: its thinking is only valid that way.
+        messages.push({ role: 'assistant', content: r.content }, { role: 'user', content: results });
+      }
+      throw fail('upstream_error', 'Claude looked up so much that it never got to an answer. Try a narrower question.');
+    };
+  }
+
+  /** One request: lines of JSON until one says done or error. */
+  async function serverTurn(url, body, o) {
+    let res;
+    try {
+      res = await fetch(url + '/message', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: o.signal });
+    } catch (e) { throw fail(e && e.name === 'AbortError' ? 'cancelled' : 'server_down'); }
+    if (!res.ok || !res.body) {
+      const j = await res.json().catch(() => ({}));
+      throw fail(PLAIN[j.error] ? j.error : res.status === 400 ? 'request_refused' : 'upstream_error');
+    }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let rest = '', text = '', end = null;
+    while (!end) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      rest += dec.decode(value, { stream: true });
+      const lines = rest.split('\n');
+      rest = lines.pop();
+      let grew = '';
+      for (const l of lines) {
+        if (!l.trim()) continue;
+        const m = JSON.parse(l);
+        if (m.text) grew += m.text; else end = m;
+      }
+      if (grew) { text += grew; if (o.onText) o.onText({ text, delta: grew }); }
+    }
+    if (!end || end.error) throw Object.assign(fail(end && PLAIN[end.error] ? end.error : 'upstream_error'), { partial: text });
+    return { text, stop: end.done, content: end.content || [] };
+  }
 
   function connect() {
     if (!samplePromise) {
+      why = 'unavailable';
       samplePromise = (async () => {
         const host = globalThis.claude;
-        if (!host || typeof host.use !== 'function') return null;
+        if (!host || typeof host.use !== 'function') {
+          const url = serverUrl();
+          return url ? await connectServer(url) : null;
+        }
         const sample = await host.use('sample');
         if (typeof sample !== 'function') return null;
         let limits = null;
@@ -351,15 +447,15 @@ Write the notes in the language the knitter writes to you in, or the language of
 
   async function ready() {
     const c = blocked ? null : await connect();
-    if (!c || blocked) return { ok: false, images: false, tools: false, maxImages: 0, reason: PLAIN[blocked || 'unavailable'] };
+    if (!c || blocked) return { ok: false, images: false, tools: false, maxImages: 0, reason: PLAIN[blocked || why] };
     const im = c.limits.images;
-    return { ok: true, images: !!im, tools: !!c.limits.tools, maxImages: im ? im.maxCount || 1 : 0 };
+    return { ok: true, images: !!im, tools: !!c.limits.tools, maxImages: im ? im.maxCount || 1 : 0, ...(c.server ? { server: true } : {}) };
   }
 
   async function need() {
     if (blocked) throw fail(blocked);
     const c = await connect();
-    if (!c) throw fail('unavailable');
+    if (!c) throw fail(why);
     return c;
   }
 

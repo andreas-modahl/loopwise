@@ -1,2 +1,4 @@
 node_modules/
 test/scratch/
+.wrangler/
+.dev.vars*

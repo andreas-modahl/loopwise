@@ -16,7 +16,7 @@ The shape is never faked per garment. A pattern is read into rows, a stitch mach
 
 ## Claude features
 
-Reading patterns in other languages, photos and PDFs, designing from a description, and answering questions use Claude through claude.ai. They only work when the page runs as a Claude artifact. On GitHub Pages the app says so, and everything else works.
+Reading patterns in other languages, photos and PDFs, designing from a description, and answering questions use Claude. Visitors need no account or key: the page asks a small server in [`server/`](server/README.md), which holds the API key and keeps to a spending limit. Without that server, or when the limit is reached, the page says so and everything else works.
 
 ## Run it
 
@@ -35,6 +35,7 @@ There is no build step. Serve the `app` folder with any static web server, for e
 | `app/js/chart.js`, `app.js` | chart and interface |
 | `app/js/ai.js` | Claude features |
 | `app/js/library.js` | the patterns |
+| `server/` | holds the API key and passes requests to Claude |
 
 `CONTRACT.md` describes how the parts fit together and the pattern language.
 

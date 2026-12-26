@@ -982,7 +982,8 @@
     $('bring-raw').hidden = !(mode === 'paste' || mode === 'photo' && off && files.some(f => !isPhoto(f)));
     if (off) bringNote(noAiShort() + (mode === 'paste' ? ' You can still try the text as written; the built-in reader knows standard abbreviations.'
       : mode === 'photo' ? ' Text can still be taken out of a PDF or text file. Photos need Claude.' : ' Paste a written pattern instead, or open one of the ready ones.'));
-    else bringNote(noPhoto ? 'Pictures cannot be sent to Claude from this view. A PDF with real text, or pasted text, will work.' : '');
+    else bringNote(noPhoto ? 'Pictures cannot be sent to Claude from this view. A PDF with real text, or pasted text, will work.'
+      : S.ai && S.ai.server ? 'What you add is sent to Claude, made by Anthropic, to be read.' : '');
   }
   function openBring(mode) {
     phase('in'); $('bring-h').textContent = 'Bring a pattern'; showBring(mode || bringMode);

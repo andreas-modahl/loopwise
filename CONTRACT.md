@@ -136,3 +136,5 @@ Own orbit controls (mouse, wheel, touch pinch, keyboard). Render on demand, not 
 
 ## Later additions
 Seams by name or part of an edge (`seam: shoulders of Front to Back`, `seam: Sleeve into armhole of Front and Back`, `rows a-b`, `first n sts`); `size:` header; text charts; `viewer.setInsets`; optional `shift` on layouts; worker `{cmd:'drawn'}`.
+
+- **Claude outside claude.ai:** when `window.claude` is absent, `ai.js` uses the server named in `<meta name="loopwise-server">`. `serverSample` gives it the same shape as `sample`, so read, design, repair and ask are unchanged. The protocol is at the top of `server/src/index.js`.
