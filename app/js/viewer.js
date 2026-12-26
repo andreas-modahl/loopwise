@@ -1010,7 +1010,8 @@
     v.resize = function () {
       const r = host.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || disposed) return;
       const was = W; if (w !== W || h !== H) { W = w; H = h; measureFree(); applySize(); if (M && !cam.touched && (view !== 'follow' || !was)) frameView(view === 'follow' ? 'fit' : view, true); if (view === 'follow' && M && was) followTarget(false); }
-      if (frame) { cancelAnimationFrame(frame); frame = 0; } draw();
+      const moving = !!frame; if (frame) { cancelAnimationFrame(frame); frame = 0; } draw();
+      if (moving) invalidate();                                  // a camera move or glide under way goes on
     };
 
     /*

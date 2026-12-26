@@ -49,6 +49,15 @@ let passed = 0; const ok = name => { passed++; console.log('ok  ' + name); };
     ok('balls of yarn are inside narrow pictures while the work goes on');
     const end = await page.evaluate(() => { size(400, 300); const s = knit('harbour-sock'); v.setModel(s.sim, s.layout); v.setProgress(s.sim.n); v.setView('fit', true); return v.stats().calls; });
     assert(end > 0);
+    // Every edit in the app is followed by a resize: it must not freeze the camera on the way to the bigger piece.
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    const grown = await page.evaluate(async () => {
+      const show = rows => { const s = KNIT.simulate(KNIT.compile('Cast on 24 sts.' + (rows ? '\nKnit ' + rows + ' rows.' : ''))); v.setModel(s, KNIT.layout(s)); };
+      show(0); v.setView('fit', true); await new Promise(r => setTimeout(r, 1500)); show(60); v.resize(); await new Promise(r => setTimeout(r, 2500)); const got = v._cam.dist; v.setView('fit', true); return { got, want: v._cam.dist };
+    });
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    assert(Math.abs(grown.got - grown.want) < 0.05 * grown.want, 'the camera stopped at ' + grown.got + ' on its way to ' + grown.want);
+    ok('a resize does not stop the camera on its way to a piece that has grown');
     // A wrong side row in red, just begun at the left edge of blue garter stitch; the ball lies on the right.
     const across = await page.evaluate(async () => {
       size(400, 300); const sim = KNIT.simulate(KNIT.compile('gauge: 20 sts 28 rows\nyarn A: #1030c0\nyarn B: #e01010\nCast on 50 sts with A.\nKnit 40 rows.\nWith B, knit 4 rows.\nBind off all sts.')), layout = KNIT.layout(sim, { quality: 0.4 });
