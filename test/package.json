@@ -1,0 +1,7 @@
+{
+  "name": "loopwise-tests",
+  "private": true,
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

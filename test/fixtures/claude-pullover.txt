@@ -1,0 +1,124 @@
+title: Child's plain pullover, age 2
+gauge: 22 sts 30 rows
+needles: 4 mm
+yarn A: #5b7f95 Main colour
+
+piece: Back
+Cast on 66 sts with A.
+Rows 1-16: *k1, p1; rep from * to end.
+Row 17 (RS): Knit.
+Row 18 (WS): Purl.
+Repeat rows 17-18 23 more times.
+# Armholes
+Row 65 (RS): bind off 4 sts, k to end. (62 sts)
+Row 66 (WS): bind off 4 sts, p to end. (58 sts)
+Row 67 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (56 sts)
+Row 68 (WS): Purl.
+Row 69 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (54 sts)
+Row 70 (WS): Purl.
+Row 71 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (52 sts)
+Row 72 (WS): Purl.
+Row 73 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (50 sts)
+Row 74 (WS): Purl.
+Row 75 (RS): Knit.
+Row 76 (WS): Purl.
+Repeat rows 75-76 14 more times.
+# Shoulders
+Row 105 (RS): bind off 7 sts, k to end. (43 sts)
+Row 106 (WS): bind off 7 sts, p to end. (36 sts)
+Row 107 (RS): bind off 7 sts, k to end. (29 sts)
+Row 108 (WS): bind off 7 sts, p to end. (22 sts)
+Place next 22 sts on holder Nape.
+
+piece: Front
+Cast on 66 sts with A.
+Rows 1-16: *k1, p1; rep from * to end.
+Row 17 (RS): Knit.
+Row 18 (WS): Purl.
+Repeat rows 17-18 23 more times.
+# Armholes
+Row 65 (RS): bind off 4 sts, k to end. (62 sts)
+Row 66 (WS): bind off 4 sts, p to end. (58 sts)
+Row 67 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (56 sts)
+Row 68 (WS): Purl.
+Row 69 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (54 sts)
+Row 70 (WS): Purl.
+Row 71 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (52 sts)
+Row 72 (WS): Purl.
+Row 73 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (50 sts)
+Row 74 (WS): Purl.
+Row 75 (RS): Knit.
+Row 76 (WS): Purl.
+Repeat rows 75-76 6 more times.
+# Divide for the neck: the centre and the second side rest
+Row 89 (RS): k20, place next 10 sts on holder Throat, place next 20 sts on holder SideTwo. (20 sts)
+Row 90 (WS): p1, p2tog, p to end. (19 sts)
+Row 91 (RS): k to last 3 sts, k2tog, k1. (18 sts)
+Row 92 (WS): p1, p2tog, p to end. (17 sts)
+Row 93 (RS): k to last 3 sts, k2tog, k1. (16 sts)
+Row 94 (WS): p1, p2tog, p to end. (15 sts)
+Row 95 (RS): k to last 3 sts, k2tog, k1. (14 sts)
+Row 96 (WS): Purl.
+Row 97 (RS): Knit.
+Row 98 (WS): Purl.
+Repeat rows 97-98 3 more times.
+Row 105 (RS): bind off 7 sts, k to end. (7 sts)
+Row 106 (WS): Purl.
+Bind off all sts.
+# Second side of the neck
+Return 20 sts from holder SideTwo to needle.
+Row 89 (RS): Knit.
+Row 90 (WS): p to last 3 sts, ssp, p1. (19 sts)
+Row 91 (RS): k1, ssk, k to end. (18 sts)
+Row 92 (WS): p to last 3 sts, ssp, p1. (17 sts)
+Row 93 (RS): k1, ssk, k to end. (16 sts)
+Row 94 (WS): p to last 3 sts, ssp, p1. (15 sts)
+Row 95 (RS): k1, ssk, k to end. (14 sts)
+Row 96 (WS): Purl.
+Row 97 (RS): Knit.
+Row 98 (WS): Purl.
+Repeat rows 97-98 3 more times.
+Row 105 (RS): Knit.
+Row 106 (WS): bind off 7 sts, p to end. (7 sts)
+Row 107 (RS): Knit.
+Bind off all sts.
+
+piece: Sleeve (make 2)
+Cast on 36 sts with A.
+Rows 1-12: *k1, p1; rep from * to end.
+Row 13 (RS): Knit.
+Row 14 (WS): Purl.
+Row 15 (RS): Knit.
+Row 16 (WS): Purl.
+Row 17 (RS): k2, M1L, k to last 2 sts, M1R, k2. (38 sts)
+Row 18 (WS): Purl.
+Row 19 (RS): Knit.
+Row 20 (WS): Purl.
+Row 21 (RS): Knit.
+Row 22 (WS): Purl.
+Repeat rows 17-22 6 more times. (50 sts)
+Row 59 (RS): Knit.
+Row 60 (WS): Purl.
+Repeat rows 59-60 3 more times.
+# Sleeve top
+Row 67 (RS): bind off 4 sts, k to end. (46 sts)
+Row 68 (WS): bind off 4 sts, p to end. (42 sts)
+Row 69 (RS): k1, ssk, k to last 3 sts, k2tog, k1. (40 sts)
+Row 70 (WS): Purl.
+Repeat rows 69-70 8 more times. (24 sts)
+Row 87 (RS): bind off 3 sts, k to end. (21 sts)
+Row 88 (WS): bind off 3 sts, p to end. (18 sts)
+Row 89 (RS): bind off 3 sts, k to end. (15 sts)
+Row 90 (WS): bind off 3 sts, p to end. (12 sts)
+Bind off all sts.
+
+piece: Neckband
+Pick up and knit 14 sts from Front.neck, k10 from holder Throat, pick up and knit 14 sts from Front.neck, k22 from holder Nape. (60 sts)
+Work 6 rows in k1, p1 rib.
+Bind off all sts in pattern.
+
+seam: shoulders of Front to Back
+seam: Neckband.left to Neckband.right
+seam: Sleeve into armhole of Front and Back
+seam: sides of Front to Back
+seam: Sleeve sides

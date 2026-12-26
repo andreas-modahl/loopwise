@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loopwise knitting simulator</title>
+<meta name="claude:search" content="Loopwise is a knitting simulator. Paste a written knitting pattern, add a photo or PDF of one, or describe an idea, and watch it being knitted stitch by stitch in 3D yarn. It checks the stitch counts, draws the stitch chart, estimates yarn, size and time, recolours the yarn, keeps your place while you knit along, and answers questions about the pattern with Claude. Comes with ready patterns such as hats, socks, cables and lace. Also known as a knitting pattern visualiser, chart maker or row counter.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Paste a written knitting pattern and watch it being knitted stitch by stitch in 3D.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Crect width='24' height='24' rx='6' fill='%232a45f0' stroke='none'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M6.500 8.500c4 .3 8 4 9.500 9M9 5.700c4 1 7.500 4.500 9 8.500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-yarn" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8.5"/><path d="M4.5 6.5C9 7 14.500 11.500 16 17.500M8 3.200c4.500 1.300 9 5.300 10.800 10.300M2.800 12c3.700.300 7.200 3 8.700 7.300M14 19c2 2 5 2.500 8 1.500"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M7 4.500v15a1 1 0 0 0 1.500.850l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect class="solid" x="5.500" y="4" width="4.500" height="16" rx="1.200"/><rect class="solid" x="14" y="4" width="4.500" height="16" rx="1.200"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next2" viewBox="0 0 24 24"><path d="m6 5 7 7-7 7M18 5v14"/></symbol>
+    <symbol id="i-prev2" viewBox="0 0 24 24"><path d="m18 5-7 7 7 7M6 5v14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle class="solid" cx="5" cy="12" r="1.900"/><circle class="solid" cx="12" cy="12" r="1.900"/><circle class="solid" cx="19" cy="12" r="1.900"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6.500 6.800 6.500 11.300a6.500 6.500 0 0 1-13 0C5.500 9.800 12 3 12 3z"/></symbol>
+    <symbol id="i-cloth" viewBox="0 0 24 24"><path d="M4 5c3-2 5 2 8 0s5-2 8 0v14c-3-2-5 2-8 0s-5-2-8 0zM12 5v14"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6c-3 0-4.500-1.500-6-4l-2-3.500a1.500 1.500 0 0 1 2.500-1.500z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.500 5 4 9.500 8.500 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.500 5 20 9.500 15.500 14M20 9.500H10a5.500 5.500 0 0 0 0 11h3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.500"/><path d="M4 12h16M12 4v16M6.500 9.500l3-3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4.500M5.500 11 12 4.500 18.500 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></symbol>
+    <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-grow" viewBox="0 0 24 24"><path d="m6 14.500 6-6 6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 16V4.500M6.500 10 12 4.500 17.500 10M4 16v4h16v-4"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <header id="top">
+    <p class="brand"><svg class="i" aria-hidden="true"><use href="#i-yarn"/></svg>Loopwise</p>
+    <nav class="acts" aria-label="Patterns">
+      <button id="open-library" class="btn plain">Patterns</button>
+      <button id="open-bring" class="btn main">Bring a pattern</button>
+      <div class="pop end">
+        <button id="open-more" class="btn plain icon" aria-label="More actions" aria-expanded="false" aria-controls="more-menu"><svg class="i"><use href="#i-more"/></svg></button>
+        <div id="more-menu" class="menu list" hidden>
+          <button id="do-save">Save to my patterns</button>
+          <button id="do-new">Start a blank pattern</button>
+          <button id="do-copy">Copy pattern text</button>
+          <button id="do-image" hidden>Save a picture</button>
+          <button id="do-text" hidden>Save pattern as a file</button>
+        </div>
+      </div>
+    </nav>
+    <div class="name">
+      <h1 id="title">Watch any pattern knit itself</h1>
+      <p id="sub">Loading yarn and needles</p>
+    </div>
+  </header>
+
+  <main id="stage" aria-label="Knitting view">
+    <div id="view3d"></div>
+    <div id="viewchart" hidden></div>
+    <div id="stage-note" hidden></div>
+    <div id="busy" role="status" hidden><span id="busy-text"></span><i><b id="busy-bar"></b></i></div>
+  </main>
+
+  <div id="tools">
+    <div class="lrow"><div id="legend" class="legend" hidden></div></div>
+    <div class="seg" role="group" aria-label="Show as">
+      <button id="show-3d" aria-pressed="true">3D</button>
+      <button id="show-chart" aria-pressed="false">Chart</button>
+    </div>
+    <div class="set for3d">
+      <div class="pop inline" id="view-pop">
+        <button class="tool" aria-expanded="false" aria-controls="view-menu" aria-label="View"><svg class="i"><use href="#i-eye"/></svg><span>View</span></button>
+        <div id="view-menu" class="menu list" role="group" aria-label="View" hidden>
+          <button data-view="fit">Fit</button><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="close">Close-up</button><button data-view="follow" aria-pressed="false">Follow needle</button>
+        </div>
+      </div>
+      <div class="pop end">
+        <button class="tool" aria-expanded="false" aria-controls="colour-menu" aria-label="Colour"><svg class="i"><use href="#i-drop"/></svg><span>Colour</span></button>
+        <div id="colour-menu" class="menu wide" hidden>
+          <div class="seg full" role="group" aria-label="Colour by" id="colour-modes">
+            <button data-colour="yarn" aria-pressed="true">Yarn</button><button data-colour="stitch" aria-pressed="false">Stitch</button><button data-colour="tension" aria-pressed="false">Tension</button>
+          </div>
+          <div id="colour-yarns" class="yarns"></div>
+        </div>
+      </div>
+      <div class="pop end">
+        <button class="tool" aria-expanded="false" aria-controls="shape-menu" aria-label="Fabric"><svg class="i"><use href="#i-cloth"/></svg><span>Fabric</span></button>
+        <div id="shape-menu" class="menu list" role="group" aria-label="Fabric" hidden>
+          <button data-shape="relax" aria-pressed="true">Relaxed</button><button data-shape="hang" aria-pressed="false">Hanging</button><button data-shape="stretch" aria-pressed="false">Stretched</button>
+        </div>
+      </div>
+      <button id="tug" class="tool" aria-pressed="false" aria-label="Tug the fabric"><svg class="i"><use href="#i-hand"/></svg><span>Tug</span></button>
+    </div>
+    <div class="set forchart" hidden>
+      <label class="pick" id="piece-wrap" hidden><span class="sr">Piece</span><select id="piece"></select></label>
+      <button id="zoom-out" class="tool only" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+      <button id="zoom-fit" class="tool only" aria-label="Fit chart"><svg class="i"><use href="#i-fit"/></svg></button>
+      <button id="zoom-in" class="tool only" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+      <div class="pop end">
+        <button class="tool" aria-expanded="false" aria-controls="key-menu" aria-label="Chart key"><svg class="i"><use href="#i-key"/></svg><span>Key</span></button>
+        <div id="key-menu" class="menu wide" hidden><ul id="key"></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="transport" aria-label="Playback">
+    <div id="now">
+      <p id="now-row" aria-live="polite" aria-atomic="true"><strong id="now-label">Ready</strong><span id="now-count"></span></p>
+      <p id="now-text"></p>
+      <p id="now-op"><b id="now-op-name"></b> <span id="now-op-words"></span></p>
+    </div>
+    <div id="scrub"><canvas id="ticks" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the pattern"></div>
+    <div id="keys">
+      <button id="row-back" class="key" aria-label="Back one row" title="Back one row ( [ )"><svg class="i"><use href="#i-prev2"/></svg></button>
+      <button id="st-back" class="key" aria-label="Back one stitch" title="Back one stitch ( , )"><svg class="i"><use href="#i-prev"/></svg></button>
+      <button id="play" aria-label="Play" title="Play or pause ( space )"><svg class="i"><use href="#i-play"/></svg></button>
+      <button id="st-on" class="key" aria-label="Forward one stitch" title="Forward one stitch ( . )"><svg class="i"><use href="#i-next"/></svg></button>
+      <button id="row-on" class="key" aria-label="Forward one row" title="Forward one row ( ] )"><svg class="i"><use href="#i-next2"/></svg></button>
+      <label class="pick speed"><span class="sr">Speed</span><select id="speed"><option value="slow">Slow</option><option value="steady">Steady</option><option value="brisk">Brisk</option><option value="fast">Fast</option><option value="whole">Time-lapse</option></select></label>
+    </div>
+  </section>
+
+  <section id="panel">
+    <div class="bar">
+      <div role="tablist" aria-label="Panel" id="tabs">
+        <button role="tab" id="tab-pattern" aria-controls="p-pattern" aria-selected="true">Pattern</button>
+        <button role="tab" id="tab-knit" aria-controls="p-knit" aria-selected="false" tabindex="-1">Knit along</button>
+        <button role="tab" id="tab-ask" aria-controls="p-ask" aria-selected="false" tabindex="-1">Ask</button>
+        <button role="tab" id="tab-details" aria-controls="p-details" aria-selected="false" tabindex="-1">Details</button>
+      </div>
+      <button id="grow" class="icon" aria-label="Make this panel taller" aria-pressed="false"><svg class="i"><use href="#i-grow"/></svg></button>
+    </div>
+
+    <div role="tabpanel" id="p-pattern" aria-labelledby="tab-pattern">
+      <div id="welcome" role="group" aria-labelledby="welcome-h" hidden>
+        <p id="welcome-h">Knit your own pattern or idea</p>
+        <div class="three">
+          <button class="btn" data-open-bring="paste">Paste text</button>
+          <button class="btn" data-open-bring="photo">Photo or PDF</button>
+          <button class="btn" data-open-bring="idea">Describe it</button>
+        </div>
+      </div>
+      <label id="size-wrap" class="pick" hidden><span>Size to knit</span><select id="size"></select></label>
+      <div id="ed-scroll">
+        <div id="ed">
+          <div id="lines"></div>
+          <textarea id="text" aria-label="Knitting pattern" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Cast on 20 sts.&#10;Rows 1-10: k to end."></textarea>
+        </div>
+      </div>
+      <div id="problems">
+        <div class="phead">
+          <button id="problems-toggle" aria-expanded="true" aria-controls="problem-list"><span id="problems-sum">Checking</span></button>
+          <button id="fix" class="btn main small" hidden>Fix with Claude</button>
+          <button id="undo" class="icon" aria-label="Undo" title="Undo" disabled><svg class="i"><use href="#i-undo"/></svg></button>
+          <button id="redo" class="icon" aria-label="Redo" title="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+        </div>
+        <ul id="problem-list"></ul>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p-knit" aria-labelledby="tab-knit" hidden>
+      <div class="along" aria-live="polite">
+        <p id="along-where"></p>
+        <h2 id="along-label"></h2>
+        <p id="along-text"></p>
+        <p id="along-count"></p>
+        <dl id="along-words"></dl>
+        <p id="along-next"></p>
+      </div>
+      <div class="foot">
+        <div class="meter" aria-hidden="true"><b id="along-bar"></b></div>
+        <div class="row">
+          <button id="along-back" class="btn line">Back</button>
+          <button id="along-here" class="btn line">Use row shown</button>
+          <button id="along-done" class="btn main big"><svg class="i"><use href="#i-check"/></svg><span>Row done</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p-ask" aria-labelledby="tab-ask" hidden>
+      <div id="chat" aria-live="polite"></div>
+      <form id="ask-form" class="foot">
+        <div id="ask-ideas"></div>
+        <div class="row"><textarea id="ask-text" rows="1" aria-label="Your question" placeholder="Ask about this pattern"></textarea>
+        <button id="ask-send" class="round" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></div>
+      </form>
+    </div>
+
+    <div role="tabpanel" id="p-details" aria-labelledby="tab-details" hidden>
+      <div id="details">
+        <dl id="d-figs" class="figs"></dl>
+        <section><h3>Yarn</h3><div id="d-yarns"></div><p class="hint">Worked out from stitch size. Buy a little extra for tails and swatching.</p></section>
+        <section><h3>Gauge over 10 cm</h3>
+          <div class="fields">
+            <label class="field">Stitches<input id="g-sts" type="number" inputmode="decimal" min="4" max="80" step="0.5"></label>
+            <label class="field">Rows<input id="g-rows" type="number" inputmode="decimal" min="4" max="80" step="0.5"></label>
+          </div>
+          <p id="d-gauge-hint" class="hint"></p></section>
+        <section id="d-pieces" class="pieces" hidden><h3>Pieces</h3><ul></ul></section>
+        <section id="d-notes" hidden><h3>Notes</h3><p></p></section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="library" aria-labelledby="library-h">
+  <div class="dhead"><h2 id="library-h" tabindex="-1">Patterns</h2><input id="library-find" type="search" placeholder="Search" aria-label="Search patterns"><button class="icon" data-close aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="dbody" id="library-body"></div>
+</dialog>
+
+<dialog id="bring" aria-labelledby="bring-h">
+  <div class="dhead"><h2 id="bring-h" tabindex="-1">Bring a pattern</h2><button class="icon" data-close aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="dbody">
+    <div id="bring-in">
+      <div class="seg full" role="group" aria-label="How to bring it">
+        <button data-bring="paste" aria-pressed="true">Paste text</button><button data-bring="photo" aria-pressed="false">Photo or PDF</button><button data-bring="idea" aria-pressed="false">Describe it</button>
+      </div>
+      <div id="bring-paste"><label for="bring-text">Paste the pattern as it is written. Any layout will do.</label><textarea id="bring-text" rows="10" placeholder="CO 88 sts. Join in the round, being careful not to twist..."></textarea></div>
+      <div id="bring-photo" hidden>
+        <label id="drop" for="bring-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><strong>Choose or drop photos or a PDF</strong><span>Written rows and charts both work. Up to 8 pages.</span></label>
+        <input id="bring-file" class="sr" type="file" multiple accept="image/*,application/pdf,.pdf,.txt,.md,text/plain">
+        <ul id="bring-files"></ul>
+        <label for="bring-extra">Anything Claude should know, such as your size</label><input id="bring-extra" type="text" placeholder="Size medium, left sleeve only">
+      </div>
+      <div id="bring-idea" hidden><label for="bring-brief">Describe what you would like to knit.</label><textarea id="bring-brief" rows="6" placeholder="A slouchy hat for an adult in two colours, with a cable up the front"></textarea>
+        <label class="check"><input id="bring-base" type="checkbox"> Start from the pattern that is open now</label></div>
+      <p id="bring-note" class="note" hidden></p>
+      <div class="row right"><button id="bring-raw" class="btn line">Try it as written</button><button id="bring-go" class="btn main">Read with Claude</button></div>
+    </div>
+    <div id="bring-wait" hidden>
+      <p id="bring-status" role="status"></p><i class="run"><b></b></i>
+      <pre id="bring-stream" aria-hidden="true"></pre>
+      <div class="row right"><button id="bring-stop" class="btn line">Stop</button></div>
+    </div>
+    <div id="bring-out" hidden>
+      <p id="out-sum"></p>
+      <ul id="out-notes"></ul>
+      <div id="out-text" tabindex="0" role="group" aria-label="Pattern preview"></div>
+      <div class="row right"><button id="out-back" class="btn line">Back</button><button id="out-use" class="btn main">Use this pattern</button></div>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-act" hidden></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="js/language.js"></script>
+<script src="js/machine.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/yarn.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/library.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
